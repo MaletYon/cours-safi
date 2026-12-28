@@ -20,7 +20,7 @@
   var BADGES = {
     id: "badges", titre: "Gagner et accepter un badge",
     html: "<p>Un badge récompense un chapitre réussi. Il existe quatre niveaux.</p>" +
-      tab(["Niveau", "Score du chapitre", "Couleur"], [["Acquis", "60 à 69 %", "vermeil"], ["Validé", "70 à 84 %", "bronze"], ["Maîtrise", "85 à 94 %", "argent"], ["Excellence", "95 à 100 %", "or"]]) +
+      tab(["Niveau", "Score du chapitre", "Couleur"], [["Acquis", "60 à 69 %", "vermeil"], ["Validé", "70 à 84 %", "bronze"], ["Maîtrise", "85 à 94 %", "argenté"], ["Excellence", "95 à 100 %", "doré"]]) +
       ul(["Le score d'un chapitre est la moyenne de ses évaluations : la fiche du chapitre et, s'il en a, ses labs.",
           "Pour chaque évaluation, votre <strong>meilleur essai</strong> est retenu.",
           "Toutes les évaluations du chapitre doivent être faites. Sous 60 %, aucun badge."]) +
@@ -44,6 +44,30 @@
       ul(["Vous retrouvez ainsi tout de suite le bon fichier, et vous gardez la trace de ce que vous avez remis.", "Ne renommez pas les fichiers et ne les ouvrez pas pour les modifier : un fichier modifié est refusé.",
           "Sur un téléphone, créez un dossier du même nom dans Documents."]) +
       note("Pour ne plus déplacer les fichiers", "Dans les paramètres de votre navigateur, rubrique Téléchargements, activez « Toujours demander où enregistrer les fichiers ». Vous choisirez alors le dossier Exports à chaque export.")
+  };
+  // Changement de mot de passe (Paramètres) et sa limite, expliquée avant que l'utilisateur ne s'y engage.
+  var MOTDEPASSE = window.NS_SERVEUR ? {
+    id: "motdepasse", titre: "Changer son mot de passe",
+    html: "<p>Dans <strong>Paramètres</strong>, rubrique <strong>Changer mon mot de passe</strong>, saisissez votre mot de passe actuel, puis deux fois le nouveau, de 10 caractères au moins, avec une lettre et un chiffre.</p>" +
+      ul(["Le nouveau mot de passe est enregistré sur le serveur de votre entité : il vaut sur tous les appareils et dans tous les navigateurs.",
+          "Vos sessions, vos résultats, vos badges et vos attestations restent lisibles après le changement.",
+          "En cas d'oubli, demandez un nouveau mot de passe à votre formateur ou au gestionnaire de la plateforme."])
+  } : {
+    id: "motdepasse", titre: "Changer son mot de passe",
+    html: "<p>Dans <strong>Paramètres</strong>, rubrique <strong>Changer mon mot de passe</strong>, saisissez votre mot de passe actuel, puis deux fois le nouveau, de 8 caractères au moins.</p>" +
+      note("À savoir avant de changer", "Le nouveau mot de passe ne vaut que sur l'appareil et dans le navigateur où vous l'avez changé. Sur un autre appareil ou dans un autre navigateur, c'est toujours le mot de passe remis par votre formateur qui ouvre votre compte. Si vous videz ce navigateur, le nouveau mot de passe est perdu et celui du formateur redevient le seul valable.") +
+      ul(["Vos sessions, vos résultats, vos badges et vos attestations restent lisibles après le changement.",
+          "Pour utiliser un nouveau mot de passe sur un autre appareil, refaites le changement sur cet appareil.",
+          "Si votre formateur réinitialise votre compte, le mot de passe changé cesse de fonctionner. Utilisez celui qu'il vous remet."])
+  };
+  // Choix de la langue (04/12/2026) : rubrique affichée seulement quand le cours existe en plusieurs langues.
+  var LANGUE = {
+    id: "langue", titre: "Choisir la langue",
+    html: "<p>Sur l'écran de connexion, puis dans <strong>Paramètres</strong>, rubrique <strong>Langue</strong>, choisissez Français ou English. L'application se recharge dans la langue choisie, sans vous déconnecter.</p>" +
+      ul(["Le choix est retenu sur cet appareil et dans ce navigateur.",
+          "Si votre compte prévoit l'anglais, l'application s'ouvre en anglais à votre première connexion. Vous pouvez revenir au français à tout moment.",
+          "Ce qui n'est pas encore traduit reste en français. Le texte français fait foi.",
+          "Vos sessions, vos résultats, vos badges et vos attestations sont les mêmes dans les deux langues."])
   };
   var CHANGER = {
     id: "navigateur", titre: "Changer de navigateur ou d'appareil",
@@ -77,7 +101,7 @@
         "<p>Les labs ne sont proposés que sur ordinateur.</p>" +
         "<p><strong>Si l'adresse est bloquée par le réseau de l'école</strong></p><p>Utilisez l'adresse de secours <code>https://raw.githack.com/MaletYon/&lt;dépôt&gt;/main/ndap-sukulu/</code>, ou travaillez avec l'archive hors ligne.</p>" },
     { id: "connexion", titre: "Se connecter",
-      html: ol(["Saisissez votre <strong>Matricule</strong>, tel qu'il figure sur le coupon remis par votre enseignant.",
+      html: ol(["Saisissez votre <strong>Matricule</strong>, tel qu'il figure sur le coupon remis par " + (((window.NS_DATA || {}).cours || {}).vocabulaire ? "votre formateur." : "votre enseignant."),
                 "Saisissez votre <strong>Mot de passe</strong> en respectant exactement les majuscules et les minuscules.",
                 "Cliquez sur <strong>Se connecter</strong>."]) +
         ul(["La vérification se fait sur votre appareil : la connexion fonctionne même sans réseau.",
@@ -147,6 +171,8 @@
             "L'attestation n'est ni un diplôme ni un relevé officiel de l'établissement."]) },
     ORGANISER,
     CHANGER,
+    MOTDEPASSE,
+    LANGUE,
     { id: "affichage", titre: "Régler l'affichage",
       html: "<p>Dans <strong>Paramètres</strong>, rubrique Affichage, choisissez Clair, Sombre ou Automatique.</p>" },
     PRATIQUES,
@@ -162,6 +188,7 @@
         ["« Version non activée »", "La classe n'est pas encore en ligne. Prévenez votre enseignant."],
         ["« Navigateur incompatible »", "Utilisez Edge, Chrome ou Firefox dans une version récente."],
         ["La page montre une ancienne version", "Appuyez sur Ctrl+F5 pour recharger complètement la page."],
+        ["Mon nouveau mot de passe est refusé", "Vous êtes sur un autre appareil ou un autre navigateur, ou vous avez vidé le navigateur. Utilisez le mot de passe remis par votre formateur."],
         ["Mes sessions ou mes badges ont disparu", "Vous avez changé de navigateur, d'appareil ou de dossier, ou vidé le navigateur. Importez votre dernier contexte de session dans Paramètres. Sans ce fichier, revenez à l'appareil d'origine, ou réimportez vos résultats puis acceptez de nouveau vos badges."],
         ["« Ce contexte appartient à un autre compte »", "Le fichier a été exporté avec un autre matricule. Connectez-vous avec le compte qui l'a exporté."],
         ["« tentatives épuisées »", "Le nombre de tentatives de cette évaluation est atteint. Seul l'enseignant peut l'augmenter."],
@@ -260,9 +287,9 @@
         html: ol(["Saisissez votre <strong>identifiant</strong>, tel qu'il vous a été remis avec votre mot de passe.",
                   "Saisissez votre <strong>mot de passe</strong> en respectant exactement les majuscules et les minuscules.",
                   "Cliquez sur <strong>Se connecter</strong>."]) +
-          ul(["La vérification se fait sur votre appareil : la connexion fonctionne même sans réseau.",
+          ul([window.NS_SERVEUR ? "La vérification se fait sur le serveur de votre organisation : le réseau de la salle doit être disponible." : "La vérification se fait sur votre appareil : la connexion fonctionne même sans réseau.",
               "Après cinq erreurs, la connexion est suspendue quelques secondes, puis de plus en plus longtemps.",
-              "Fermer l'onglet vous déconnecte. Vos tentatives restent enregistrées."]) +
+              window.NS_SERVEUR ? "Votre progression est gardée sur le serveur : vous la retrouvez telle quelle sur n'importe quel poste ou navigateur, tentatives comprises." : "Fermer l'onglet vous déconnecte. Vos tentatives restent enregistrées."]) +
           note("Votre mot de passe est personnel", "Il ouvre aussi le contenu de la formation et protège vos résultats. Ne le communiquez à personne. Si vous l'avez perdu, demandez-en un nouveau à la personne qui vous a remis vos identifiants.") },
       { id: "ecran", titre: "Découvrir l'écran",
         html: tab(["Menu", "Ce que vous y trouvez"], [
@@ -297,10 +324,15 @@
             ["Vous cliquez sur Quitter sans enregistrer", "Vous pouvez reprendre tant que le délai court"],
             ["Le temps s'écoule pendant que vous travaillez", "La fiche est terminée et notée automatiquement"],
             ["Le délai expire alors que vous aviez quitté", "La tentative est close sans note et figure comme abandonnée"]]) +
-          ul(["Les tentatives sont <strong>illimitées</strong> : recommencez autant que vous le souhaitez.",
+          ul([(+fc.tentatives > 0 ? "Chaque fiche se passe <strong>" + fc.tentatives + " fois au plus</strong>." : "Les tentatives sont <strong>illimitées</strong> : recommencez autant que vous le souhaitez."),
               "Pour chaque fiche, " + retenue + " est retenue.",
               "Les questions sont tirées au sort à chaque tentative.",
-              "Une seule session peut être en cours à la fois."]) +
+              "Une seule session peut être en cours à la fois."].concat(window.NS_SERVEUR ? [
+              "Le serveur tire vos questions, tient la minuterie, compte vos tentatives et corrige votre copie : changer de poste ou de navigateur ne donne pas de tentative de plus.",
+              "La remise ne s'ouvre qu'à la moitié du temps prévu. Avant, une fenêtre vous invite à relire votre copie et affiche le temps qui reste à attendre.",
+              "Les fiches notées et les examens se passent en plein écran. Copier, coller, sélectionner, le clic droit et l'impression y sont désactivés.",
+              "Chaque sortie de la page est comptée (autre onglet, autre fenêtre, sortie du plein écran, Quitter sans enregistrer). Avertissement à la 1re et à la 2e sortie ; à la 3e, la copie est remise d'office et signalée au formateur. Le mode Réviser reste libre.",
+              "Si le réseau coupe au moment de remettre, vos réponses restent sur le poste : cliquez de nouveau sur Enregistrer et terminer dès qu'il revient, avant la fin du temps."] : [])) +
           note("Note minimale atteinte", "Dès que la note d'un module atteint " + seuil + " %" + (tri ? " pour le trimestre" : "") + ", une fenêtre vous l'annonce. Vous pouvez vous arrêter là pour ce module" + (tri ? " et ce trimestre" : "") + ", ou continuer à vous entraîner.") },
       { id: "lab", titre: "Faire un lab (sur ordinateur)",
         html: "<p>Chaque lab met en situation le rapport type du module, sur les pièces d'une organisation fictive.</p>" +
@@ -342,6 +374,8 @@
           ul(["L'attestation porte un numéro, un QR code qui reprend son contenu et les signatures prévues par l'organisme.", tri ? "Chaque trimestre ouvre une nouvelle attestation pour chaque module." : "Elle reste acquise une fois obtenue."]) },
       ORGANISER,
       CHANGER,
+      MOTDEPASSE,
+      LANGUE,
       { id: "affichage", titre: "Régler l'affichage", html: "<p>Dans <strong>Paramètres</strong>, rubrique Affichage, choisissez Clair, Sombre ou Automatique.</p>" },
       PRATIQUES,
       { id: "pannes", titre: "Problèmes fréquents",
@@ -351,6 +385,7 @@
           ["« Navigateur incompatible »", "Utilisez Edge, Chrome ou Firefox dans une version récente."],
           ["La page montre une ancienne version", "Appuyez sur Ctrl+F5 pour recharger complètement la page."],
           ["Le bouton Réviser n'ouvre rien", "Autorisez les fenêtres surgissantes pour cette adresse, puis cliquez de nouveau."],
+          ["Mon nouveau mot de passe est refusé", "Vous êtes sur un autre appareil ou un autre navigateur, ou vous avez vidé le navigateur. Utilisez le mot de passe remis par votre formateur."],
           ["Mes tentatives ont disparu", "Vous avez changé de navigateur, d'appareil ou de dossier, ou vidé le navigateur. Importez votre dernier contexte de session dans Paramètres."],
           ["Le relevé en PDF est coupé", "Dans la fenêtre d'impression, choisissez A4 portrait et activez les graphiques d'arrière-plan."]]) }
     ];
@@ -438,7 +473,8 @@
 
   function apprenant(mode, sigle, fc) {
     var ev = mode === "evaluation", nom = String(sigle || "COURS").replace(/[^A-Za-z0-9_-]/g, "");
-    return (fc ? (fc.academique ? academique(fc) : formationContinue(fc)).filter(function (x) { return (fc.releve !== false || x.id !== "resultats") && (fc.labs_formateur || x.id !== "remettre-lab"); }) : ev ? EVALUATION : REVISION).map(function (s) {
+    return (fc ? (fc.academique ? academique(fc) : formationContinue(fc)).filter(function (x) { return (fc.releve !== false || x.id !== "resultats") && (fc.labs_formateur || x.id !== "remettre-lab"); }) : ev ? EVALUATION : REVISION).filter(function (s) {
+      return s.id !== "langue" || ((window.NS_DATA && window.NS_DATA.cours && window.NS_DATA.cours.langues) || []).length > 1; }).map(function (s) {
       return { id: s.id, titre: s.titre, html: s.html.replace(/\{SIGLE\}/g, nom)
         .replace(/\{EXPORTS\}/g, fc ? "votre contexte de session" : ev ? "vos fichiers de synthèse, votre contexte de session" : "votre progression")
         .replace(/\{RECUS\}/g, ev ? "le fichier <code>resultats.js</code>" : "les fichiers du cours") };

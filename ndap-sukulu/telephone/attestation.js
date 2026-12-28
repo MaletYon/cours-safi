@@ -77,14 +77,14 @@
         "a validé, le <b>" + esc(dateLongue(a.date)) + "</b>, " + (doc ? "son parcours <b>" + esc(a.titre) + "</b>" : "le module " + a.module) + " du cours <b>" + esc(x.titre) + " (" + esc(x.sigle) + ")</b>.</p>") +
       '<div class="att-chiffres">' + tuiles.map(function (t) { return "<div><b" + (String(t[0]).length > 8 ? ' style="font-size:15pt;white-space:nowrap;line-height:1.55"' : "") + ">" + t[0] + "</b><span>" + t[1] + "</span></div>"; }).join("") + "</div>" +
       '<p class="att-chap"><b>Chapitres évalués :</b> ' + esc((a.chapitres || []).join(" · ")) + "</p></div>" +
-      '<footer class="att-bas"><div class="att-qr" data-lien="' + esc(x.lien) + '">' + qr(x.lien) + "</div><div><p>Attestation produite par " + (x.texte_bas ? "la salle de classe" : "l'espace enseignant") + " NDAP SUKULU sous le N° <b>" + esc(a.numero) +
+      '<footer class="att-bas"><div class="att-qr" data-lien="' + esc(x.lien) + '">' + qr(x.lien) + "</div><div><p>Attestation produite par " + (x.produit_par || (x.texte_bas ? "la salle de classe" : "l'espace enseignant")) + " NDAP SUKULU sous le N° <b>" + esc(a.numero) +
       "</b>. " + (x.texte_bas ? esc(x.texte_bas) : "Elle atteste un résultat de contrôle continu obtenu à distance, sans surveillance des épreuves. Elle n'est ni un diplôme ni un relevé de notes officiel et n'engage pas l'établissement où le cours est dispensé. " +
       "Son authenticité se vérifie en scannant le code ci-contre.") + (x.mention ? " " + esc(x.mention) : "") + "</p>" +
-      '<p class="att-ens">' + (x.enseignant && !x.signature ? "<b>Enseignant :</b> " + esc(x.enseignant) + " · " : "") + esc(contexte) + " · <span>" + esc(a.annee) + "</span></p></div>" +
+      '<p class="att-ens">' + (x.enseignant && !x.signature ? "<b>Enseignant :</b> " + esc(x.enseignant) + " · " : "") + esc(x.ligne_bas || contexte) + " · <span>" + esc(a.annee) + "</span></p></div>" +
       // x.signataires : [{ qualite, nom, image }] (formation continue) ; un emplacement vide attend une signature à venir
       (x.signataires ? '<div class="att-sigs">' + x.signataires.map(function (g) {
         return '<div class="att-sig"><span>' + esc(g.qualite) + "</span>" + (g.image ? '<img src="' + esc(g.image) + '" alt="">' : '<div class="att-vide"></div>') + "<b>" + esc(g.nom || "") + "</b></div>"; }).join("") + "</div>" :
-      x.signature ? '<div class="att-sig"><span>' + esc(qual) + '</span><img src="' + esc(x.signature) + '" alt="Signature de ' + esc(x.enseignant || "l'enseignant") + '"></div>' : "") +
+      x.signature ? '<div class="att-sig"><span>' + esc(qual) + '</span><img src="' + esc(x.signature) + '" alt="Signature de ' + esc(x.enseignant || "l'enseignant") + '"' + (x.nom_sig ? ' style="height:15mm"' : "") + '>' + (x.nom_sig ? "<b>" + esc(x.nom_sig) + "</b>" : "") + "</div>" : "") +
       "</footer></article>";
   }
   // Passe la page en mode impression (A4 paysage) ; quitter() remet l'affichage normal.
@@ -96,5 +96,28 @@
     document.body.classList.remove("mode-att");
     var st = document.getElementById("style-att"); if (st) st.remove();
   }
-  window.NS_ATTESTATION = { STYLE: STYLE, html: html, qr: qr, dateLongue: dateLongue, entrer: entrer, quitter: quitter };
+  // Vocabulaire propre au cours (cours.yaml « vocabulaire », formations continues, 04/12/2026) : « lab » devient par
+  // exemple « cas pratique » dans toute l'interface, le mode d'emploi et les attestations. Les identifiants en capitales
+  // (RESUC-LAB-01) et le mot « laboratoire » du contenu ne sont pas touchés, sauf l'intitulé « Laboratoires réalisés ».
+  function vocabulaire(V) {
+    if (!V || !V.lab || window.NS_VOCAB_ACTIF) return;
+    window.NS_VOCAB_ACTIF = true;
+    var sg = V.lab, pl = V.labs || V.lab.replace(/^(\S+)/, "$1s").replace(/ (\S+)$/, " $1s");
+    var maj = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+    var R = [[/\b([A-Z]+)-LAB-(\d+)/g, "$1-CP-$2"], [/\bLAB(\d{2})\b/g, "CP$1"], [/Laboratoires réalisés/g, maj(pl) + " réalisés"], [/\bLabs\b/g, maj(pl)], [/\blabs\b/g, pl], [/\bLab\b/g, maj(sg)], [/\blab\b/g, sg]];
+    var conv = function (t) { if (!t || !/[Ll]ab|LAB/.test(t)) return t; t = t.replace(/Trace Labs/g, "Trace\u0001"); R.forEach(function (r) { t = t.replace(r[0], r[1]); }); return t.replace(/Trace\u0001/g, "Trace Labs"); };
+    window.NS_VOCAB = conv;
+    var SAUT = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, CODE: 1, PRE: 1 };
+    function traiter(n) {
+      if (n.nodeType === 3) { var v = conv(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; return; }
+      if (n.nodeType !== 1 || SAUT[n.nodeName]) return;
+      ["title", "placeholder", "aria-label", "alt"].forEach(function (a) { var x = n.getAttribute && n.getAttribute(a); if (x) { var y = conv(x); if (y !== x) n.setAttribute(a, y); } });
+      for (var c = n.firstChild; c; c = c.nextSibling) traiter(c);
+    }
+    traiter(document.body); document.title = conv(document.title);
+    new MutationObserver(function (ms) { ms.forEach(function (m) {
+      if (m.type === "characterData") traiter(m.target); else for (var i = 0; i < m.addedNodes.length; i++) traiter(m.addedNodes[i]);
+    }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  window.NS_ATTESTATION = { STYLE: STYLE, html: html, qr: qr, dateLongue: dateLongue, entrer: entrer, quitter: quitter, vocabulaire: vocabulaire };
 })();
